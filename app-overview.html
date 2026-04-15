@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trello Clone — App Overview</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #1f1f35;
+      --border: rgba(99, 102, 241, 0.15);
+      --border-hover: rgba(99, 102, 241, 0.4);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-green: #22c55e;
+      --accent-yellow: #eab308;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --accent-orange: #f97316;
+      --gradient-primary: linear-gradient(135deg, #6366f1, #06b6d4);
+      --gradient-warm: linear-gradient(135deg, #f97316, #ef4444);
+      --gradient-cool: linear-gradient(135deg, #a855f7, #6366f1);
+      --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Background glow effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.08), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.06), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .logo span { font-weight: 400; opacity: 0.7; }
+
+    /* Tab navigation */
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text-primary); background: rgba(99, 102, 241, 0.08); }
+    .tab.active {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+    }
+
+    /* Main content */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section { display: none; animation: fadeIn 0.4s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Section hero */
+    .section-hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .section-hero h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-hero p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Stat badges row */
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.85rem;
+    }
+    .stat-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stat-badge .value { font-weight: 600; color: var(--text-primary); }
+    .stat-badge .label { color: var(--text-secondary); }
+
+    /* Cards grid */
+    .grid { display: grid; gap: 1.25rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+    /* Card component */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: all 0.25s ease;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-2px);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Tag / badge */
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .tag-green { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); }
+    .tag-cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+    .tag-purple { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); }
+    .tag-orange { background: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
+    .tag-red { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+    .tag-yellow { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); }
+    .tag-indigo { background: rgba(99, 102, 241, 0.15); color: var(--accent-indigo); }
+
+    /* Feature list */
+    .feature-list {
+      list-style: none;
+      margin-top: 0.75rem;
+    }
+    .feature-list li {
+      position: relative;
+      padding: 0.35rem 0 0.35rem 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+    .feature-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.75rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-indigo);
+    }
+
+    /* Architecture diagram */
+    .arch-diagram {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+    .arch-layers {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+      min-width: 500px;
+    }
+    .arch-layer {
+      width: 100%;
+      max-width: 700px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .arch-layer-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+    .arch-layer-tech {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .arch-arrow {
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .arch-arrow-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Code block */
+    .code-block {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      margin: 1rem 0;
+      color: var(--text-secondary);
+    }
+    .code-block .keyword { color: var(--accent-purple); }
+    .code-block .type { color: var(--accent-cyan); }
+    .code-block .string { color: var(--accent-green); }
+    .code-block .comment { color: var(--text-muted); font-style: italic; }
+    .code-block .field { color: var(--accent-orange); }
+
+    /* Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.06);
+      color: var(--text-secondary);
+    }
+    .data-table tr:hover td { background: rgba(99, 102, 241, 0.03); }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-secondary);
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    /* Section divider */
+    .divider {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* Auth flow diagram */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+    .flow-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .section-hero h1 { font-size: 1.75rem; }
+      main { padding: 2rem 1rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">TrelloClone <span>Overview</span></div>
+      <div class="tabs">
+        <button class="tab active" onclick="showSection('product')">Product</button>
+        <button class="tab" onclick="showSection('architecture')">Architecture & Tech</button>
+        <button class="tab" onclick="showSection('tests')">Tests</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== PRODUCT ==================== -->
+    <div id="product" class="section active">
+      <div class="section-hero">
+        <h1>Product Features</h1>
+        <p>A full-featured project management tool inspired by Trello, built for organizing work with boards, lists, and cards.</p>
+        <div class="stats-row">
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-green)"></div>
+            <span class="value">7</span><span class="label">Core Modules</span>
+          </div>
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-cyan)"></div>
+            <span class="value">30+</span><span class="label">API Endpoints</span>
+          </div>
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-purple)"></div>
+            <span class="value">5200+</span><span class="label">Lines of Code</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <!-- Auth -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--accent-indigo);">&#128274;</div>
+            <div>
+              <div class="card-title">Authentication</div>
+              <span class="tag tag-indigo">Secure</span>
+            </div>
+          </div>
+          <p class="card-desc">Full auth flow with JWT access tokens (15-min expiry) stored in memory and refresh tokens (7-day expiry) in httpOnly cookies.</p>
+          <ul class="feature-list">
+            <li>Register with name, email and password</li>
+            <li>Login with automatic token refresh</li>
+            <li>Silent re-authentication on page reload</li>
+            <li>Passwords hashed with bcrypt (10 rounds)</li>
+            <li>Demo boards auto-seeded on registration</li>
+          </ul>
+        </div>
+
+        <!-- Boards -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">&#128203;</div>
+            <div>
+              <div class="card-title">Boards</div>
+              <span class="tag tag-cyan">CRUD</span>
+            </div>
+          </div>
+          <p class="card-desc">Create and manage boards to organize projects. Each board has a customizable color and contains ordered lists.</p>
+          <ul class="feature-list">
+            <li>Create boards with title and color (6 presets)</li>
+            <li>Dashboard grid view of all boards</li>
+            <li>Update board title and color</li>
+            <li>Delete boards with cascade (lists, cards, labels, checklists)</li>
+            <li>Board ownership and access control</li>
+          </ul>
+        </div>
+
+        <!-- Lists -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(34, 197, 94, 0.15); color: var(--accent-green);">&#128218;</div>
+            <div>
+              <div class="card-title">Lists</div>
+              <span class="tag tag-green">Orderable</span>
+            </div>
+          </div>
+          <p class="card-desc">Organize work into columns within boards. Lists support inline rename and horizontal drag-and-drop reordering.</p>
+          <ul class="feature-list">
+            <li>Create lists with auto-calculated position</li>
+            <li>Inline title editing (Enter or blur to save)</li>
+            <li>Drag to reorder horizontally</li>
+            <li>Float-based positioning to avoid full re-indexes</li>
+            <li>Delete lists with cascade to cards</li>
+          </ul>
+        </div>
+
+        <!-- Cards -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(249, 115, 22, 0.15); color: var(--accent-orange);">&#127915;</div>
+            <div>
+              <div class="card-title">Cards</div>
+              <span class="tag tag-orange">Feature-rich</span>
+            </div>
+          </div>
+          <p class="card-desc">Cards are the core unit of work. Each card supports rich details including descriptions, due dates, labels, and checklists.</p>
+          <ul class="feature-list">
+            <li>Create and edit cards within lists</li>
+            <li>Rich card modal with multiple sections</li>
+            <li>Move cards within and across lists</li>
+            <li>Optimistic UI updates with rollback on failure</li>
+          </ul>
+        </div>
+
+        <!-- Due Dates -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--accent-red);">&#128197;</div>
+            <div>
+              <div class="card-title">Due Dates</div>
+              <span class="tag tag-red">Time-aware</span>
+            </div>
+          </div>
+          <p class="card-desc">Track deadlines with color-coded due date badges. Visual cues help prioritize overdue and upcoming tasks.</p>
+          <ul class="feature-list">
+            <li>Date picker for setting deadlines</li>
+            <li>Red badge for overdue tasks</li>
+            <li>Yellow badge for tasks due today</li>
+            <li>Gray badge for future due dates</li>
+            <li>Formatted as "MMM D" (e.g. Jun 15)</li>
+          </ul>
+        </div>
+
+        <!-- Labels -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(168, 85, 247, 0.15); color: var(--accent-purple);">&#127912;</div>
+            <div>
+              <div class="card-title">Labels</div>
+              <span class="tag tag-purple">Visual</span>
+            </div>
+          </div>
+          <p class="card-desc">Categorize cards with colored labels. Each label has a custom text and one of six preset colors displayed as pills.</p>
+          <ul class="feature-list">
+            <li>6 color options (green, yellow, orange, red, purple, blue)</li>
+            <li>Custom label text per card</li>
+            <li>Labels show as colored pills on card tiles</li>
+            <li>Add and remove labels from card modal</li>
+          </ul>
+        </div>
+
+        <!-- Checklists -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow);">&#9745;</div>
+            <div>
+              <div class="card-title">Checklists</div>
+              <span class="tag tag-yellow">Trackable</span>
+            </div>
+          </div>
+          <p class="card-desc">Break work into sub-tasks with named checklists. Track progress with a visual progress bar that turns green at 100%.</p>
+          <ul class="feature-list">
+            <li>Multiple checklists per card</li>
+            <li>Add, toggle, and delete checklist items</li>
+            <li>Progress bar with percentage tracking</li>
+            <li>Visual feedback when all items complete</li>
+          </ul>
+        </div>
+
+        <!-- Drag & Drop -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">&#8693;</div>
+            <div>
+              <div class="card-title">Drag & Drop</div>
+              <span class="tag tag-cyan">Interactive</span>
+            </div>
+          </div>
+          <p class="card-desc">Intuitive drag-and-drop powered by @hello-pangea/dnd. Reorder lists horizontally and cards vertically or across lists.</p>
+          <ul class="feature-list">
+            <li>Horizontal list reordering</li>
+            <li>Vertical card reordering within lists</li>
+            <li>Cross-list card moves</li>
+            <li>Optimistic updates with API sync</li>
+            <li>Auto-reindex when position gaps &lt; 0.001</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ARCHITECTURE ==================== -->
+    <div id="architecture" class="section">
+      <div class="section-hero">
+        <h1>Architecture & Tech</h1>
+        <p>A modern three-tier architecture with React frontend, Express REST API, and PostgreSQL database connected through Prisma ORM.</p>
+      </div>
+
+      <!-- Architecture Diagram -->
+      <div class="arch-diagram">
+        <div class="arch-layers">
+          <div class="arch-layer" style="background: rgba(99, 102, 241, 0.06);">
+            <div class="arch-layer-label" style="color: var(--accent-indigo);">Frontend — Client</div>
+            <div class="arch-layer-tech">
+              <span class="tag tag-indigo">React 18</span>
+              <span class="tag tag-cyan">Vite 5</span>
+              <span class="tag tag-purple">Tailwind CSS 3</span>
+              <span class="tag tag-orange">Axios</span>
+              <span class="tag tag-green">@hello-pangea/dnd</span>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <div class="arch-arrow">&#8595; &#8593;</div>
+            <div class="arch-arrow-label">REST API + JWT Bearer Token / httpOnly Cookie</div>
+          </div>
+
+          <div class="arch-layer" style="background: rgba(34, 197, 94, 0.06);">
+            <div class="arch-layer-label" style="color: var(--accent-green);">Backend — API Server</div>
+            <div class="arch-layer-tech">
+              <span class="tag tag-green">Express 4</span>
+              <span class="tag tag-yellow">Node.js</span>
+              <span class="tag tag-red">JWT</span>
+              <span class="tag tag-purple">Zod</span>
+              <span class="tag tag-cyan">bcryptjs</span>
+              <span class="tag tag-orange">cookie-parser</span>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <div class="arch-arrow">&#8595; &#8593;</div>
+            <div class="arch-arrow-label">Prisma ORM (query builder)</div>
+          </div>
+
+          <div class="arch-layer" style="background: rgba(6, 182, 212, 0.06);">
+            <div class="arch-layer-label" style="color: var(--accent-cyan);">Database</div>
+            <div class="arch-layer-tech">
+              <span class="tag tag-cyan">PostgreSQL 16</span>
+              <span class="tag tag-indigo">Prisma 6.4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Data Model -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 600;">Data Model <span style="color: var(--text-muted); font-weight: 400; font-size: 0.9rem;">(7 tables)</span></h2>
+
+      <div class="code-block">
+        <span class="comment">// Prisma Schema — server/src/prisma/schema.prisma</span><br><br>
+        <span class="keyword">model</span> <span class="type">User</span> {<br>
+        &nbsp;&nbsp;<span class="field">id</span>        <span class="type">String</span>   <span class="comment">@id @default(cuid())</span><br>
+        &nbsp;&nbsp;<span class="field">email</span>     <span class="type">String</span>   <span class="comment">@unique</span><br>
+        &nbsp;&nbsp;<span class="field">password</span>  <span class="type">String</span>   <span class="comment">// bcrypt hashed</span><br>
+        &nbsp;&nbsp;<span class="field">name</span>      <span class="type">String</span><br>
+        &nbsp;&nbsp;<span class="field">boards</span>    <span class="type">Board[]</span><br>
+        }<br><br>
+        <span class="keyword">model</span> <span class="type">Board</span> {<br>
+        &nbsp;&nbsp;<span class="field">id</span>       <span class="type">String</span>  <span class="comment">@id @default(cuid())</span><br>
+        &nbsp;&nbsp;<span class="field">title</span>    <span class="type">String</span><br>
+        &nbsp;&nbsp;<span class="field">color</span>    <span class="type">String</span>  <span class="comment">@default("#0079bf")</span><br>
+        &nbsp;&nbsp;<span class="field">owner</span>    <span class="type">User</span>    <span class="comment">@relation(fields: [owner_id])</span><br>
+        &nbsp;&nbsp;<span class="field">lists</span>    <span class="type">List[]</span><br>
+        }<br><br>
+        <span class="keyword">model</span> <span class="type">List</span> {<br>
+        &nbsp;&nbsp;<span class="field">id</span>        <span class="type">String</span>  <span class="comment">@id @default(cuid())</span><br>
+        &nbsp;&nbsp;<span class="field">title</span>     <span class="type">String</span><br>
+        &nbsp;&nbsp;<span class="field">position</span>  <span class="type">Float</span>   <span class="comment">// float ordering</span><br>
+        &nbsp;&nbsp;<span class="field">board</span>     <span class="type">Board</span>   <span class="comment">@relation (onDelete: Cascade)</span><br>
+        &nbsp;&nbsp;<span class="field">cards</span>     <span class="type">Card[]</span><br>
+        }<br><br>
+        <span class="keyword">model</span> <span class="type">Card</span> {<br>
+        &nbsp;&nbsp;<span class="field">id</span>          <span class="type">String</span>     <span class="comment">@id @default(cuid())</span><br>
+        &nbsp;&nbsp;<span class="field">title</span>       <span class="type">String</span><br>
+        &nbsp;&nbsp;<span class="field">description</span> <span class="type">String?</span><br>
+        &nbsp;&nbsp;<span class="field">position</span>    <span class="type">Float</span><br>
+        &nbsp;&nbsp;<span class="field">dueDate</span>     <span class="type">DateTime?</span><br>
+        &nbsp;&nbsp;<span class="field">list</span>        <span class="type">List</span>       <span class="comment">@relation (onDelete: Cascade)</span><br>
+        &nbsp;&nbsp;<span class="field">labels</span>      <span class="type">Label[]</span><br>
+        &nbsp;&nbsp;<span class="field">checklists</span>  <span class="type">Checklist[]</span><br>
+        }<br><br>
+        <span class="keyword">model</span> <span class="type">Label</span> { <span class="field">id</span> <span class="field">text</span> <span class="field">color</span> <span class="field">cardId</span> }<br>
+        <span class="keyword">model</span> <span class="type">Checklist</span> { <span class="field">id</span> <span class="field">title</span> <span class="field">cardId</span> <span class="field">items</span> <span class="type">ChecklistItem[]</span> }<br>
+        <span class="keyword">model</span> <span class="type">ChecklistItem</span> { <span class="field">id</span> <span class="field">text</span> <span class="field">checked</span> <span class="type">Boolean</span> <span class="comment">@default(false)</span> }
+      </div>
+
+      <hr class="divider">
+
+      <!-- API Routes -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;">API Endpoints</h2>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Route</th>
+            <th>Description</th>
+            <th>Auth</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/auth/register</td><td>Create new user account</td><td>&#10060;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/auth/login</td><td>Login, get access + refresh token</td><td>&#10060;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/auth/refresh</td><td>Get new access token via cookie</td><td>Cookie</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/auth/logout</td><td>Clear refresh cookie</td><td>&#10060;</td></tr>
+          <tr><td colspan="4" style="border: none; padding: 0.25rem;"></td></tr>
+          <tr><td><span class="tag tag-cyan">GET</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards</td><td>List user's boards</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards</td><td>Create board</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-cyan">GET</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:id</td><td>Board with nested lists & cards</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-yellow">PATCH</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:id</td><td>Update board title/color</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-red">DELETE</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:id</td><td>Delete board (cascade)</td><td>&#128274;</td></tr>
+          <tr><td colspan="4" style="border: none; padding: 0.25rem;"></td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:boardId/lists</td><td>Create list in board</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-yellow">PATCH</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:boardId/lists/:id</td><td>Rename list</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-yellow">PATCH</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/.../lists/:id/move</td><td>Reposition list</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-red">DELETE</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/boards/:boardId/lists/:id</td><td>Delete list (cascade)</td><td>&#128274;</td></tr>
+          <tr><td colspan="4" style="border: none; padding: 0.25rem;"></td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/lists/:listId/cards</td><td>Create card</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-yellow">PATCH</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/lists/:listId/cards/:id</td><td>Update card fields</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-red">DELETE</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/lists/:listId/cards/:id</td><td>Delete card (cascade)</td><td>&#128274;</td></tr>
+          <tr><td colspan="4" style="border: none; padding: 0.25rem;"></td></tr>
+          <tr><td><span class="tag tag-cyan">GET</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/cards/:cardId</td><td>Card with labels, checklists</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/cards/:cardId/labels</td><td>Add label</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/cards/:cardId/checklists</td><td>Add checklist</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-green">POST</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/.../checklists/:cId/items</td><td>Add checklist item</td><td>&#128274;</td></tr>
+          <tr><td><span class="tag tag-yellow">PATCH</span></td><td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">/api/.../items/:itemId</td><td>Toggle item</td><td>&#128274;</td></tr>
+        </tbody>
+      </table>
+
+      <hr class="divider">
+
+      <!-- Auth Flow -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;">Authentication Flow</h2>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Login & Token Issuance</div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(99, 102, 241, 0.2); color: var(--accent-indigo);">1</div>
+              <span>User submits email + password</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(34, 197, 94, 0.2); color: var(--accent-green);">2</div>
+              <span>Server validates with Zod, verifies bcrypt hash</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan);">3</div>
+              <span>Issues access token (15m) + refresh token (7d)</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(168, 85, 247, 0.2); color: var(--accent-purple);">4</div>
+              <span>Access token in response, refresh in httpOnly cookie</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Silent Token Refresh</div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(239, 68, 68, 0.2); color: var(--accent-red);">1</div>
+              <span>API call returns 401 (token expired)</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange);">2</div>
+              <span>Axios interceptor queues pending requests</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(234, 179, 8, 0.2); color: var(--accent-yellow);">3</div>
+              <span>POST /api/auth/refresh with cookie</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-step-num" style="background: rgba(34, 197, 94, 0.2); color: var(--accent-green);">4</div>
+              <span>New token received, queued requests retry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Key Decisions -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 600;">Key Architecture Decisions</h2>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.75rem;">Token Storage</div>
+          <p class="card-desc">Access tokens in React state (not localStorage) prevents XSS. Refresh tokens in httpOnly cookies prevents JavaScript access.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.75rem;">Float Positioning</div>
+          <p class="card-desc">Lists and cards use Float positions. New position = midpoint between neighbors. Avoids re-indexing the entire list on every drag operation.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.75rem;">Cascade Deletes</div>
+          <p class="card-desc">Prisma <code style="color: var(--accent-cyan);">onDelete: Cascade</code> ensures deleting a board removes all child lists, cards, labels, and checklists automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TESTS ==================== -->
+    <div id="tests" class="section">
+      <div class="section-hero">
+        <h1>Test Coverage</h1>
+        <p>Three layers of testing ensure reliability from unit components to full end-to-end user flows.</p>
+        <div class="stats-row">
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-green)"></div>
+            <span class="value">3</span><span class="label">Test Layers</span>
+          </div>
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-cyan)"></div>
+            <span class="value">14</span><span class="label">Test Suites</span>
+          </div>
+          <div class="stat-badge">
+            <div class="dot" style="background: var(--accent-yellow)"></div>
+            <span class="value">1500+</span><span class="label">Test Lines</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Layers -->
+      <div class="grid grid-3" style="margin-bottom: 2rem;">
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(34, 197, 94, 0.15); color: var(--accent-green);">&#9881;</div>
+            <div>
+              <div class="card-title">Server Tests</div>
+              <span class="tag tag-green">Jest + Supertest</span>
+            </div>
+          </div>
+          <p class="card-desc">Integration tests hitting real API endpoints through Express. Validates auth, CRUD, cascading deletes, and input validation.</p>
+          <div style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+              <span class="tag tag-green">1116 lines</span>
+              <span style="color: var(--text-muted);">5 test files</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 55%; background: var(--accent-green);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-cyan);">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">&#9878;</div>
+            <div>
+              <div class="card-title">Client Tests</div>
+              <span class="tag tag-cyan">Vitest + RTL</span>
+            </div>
+          </div>
+          <p class="card-desc">Component and unit tests using React Testing Library. Tests auth context, UI components, and user interactions with mocked APIs.</p>
+          <div style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+              <span class="tag tag-cyan">~400 lines</span>
+              <span style="color: var(--text-muted);">5 test files</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 25%; background: var(--accent-cyan);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <div class="card-header">
+            <div class="card-icon" style="background: rgba(168, 85, 247, 0.15); color: var(--accent-purple);">&#127919;</div>
+            <div>
+              <div class="card-title">E2E Tests</div>
+              <span class="tag tag-purple">Playwright</span>
+            </div>
+          </div>
+          <p class="card-desc">Full browser-based tests covering complete user journeys. Tests auth flows, board/list/card CRUD, and modal interactions.</p>
+          <div style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+              <span class="tag tag-purple">4 suites</span>
+              <span style="color: var(--text-muted);">TypeScript</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 20%; background: var(--accent-purple);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Server Tests Detail -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 600;">Server Test Suites <span style="color: var(--text-muted); font-weight: 400; font-size: 0.9rem;">(Jest + Supertest)</span></h2>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Suite</th>
+            <th>File</th>
+            <th>Lines</th>
+            <th>Coverage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">Auth</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">auth.test.js</td>
+            <td>166</td>
+            <td>Register, login, refresh, logout, validation errors</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">Boards</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">boards.test.js</td>
+            <td>206</td>
+            <td>CRUD, ownership isolation, nested data, cascade delete</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">Lists</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">lists.test.js</td>
+            <td>163</td>
+            <td>Create, rename, move/reposition, auto-reindex, delete</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">Cards</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">cards.test.js</td>
+            <td>408</td>
+            <td>CRUD, labels, checklists, items, cross-list moves</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600; color: var(--text-primary);">Middleware</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">middleware.test.js</td>
+            <td>71</td>
+            <td>JWT validation, missing/invalid/expired tokens</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <hr class="divider">
+
+      <!-- Client Tests Detail -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 600;">Client Test Suites <span style="color: var(--text-muted); font-weight: 400; font-size: 0.9rem;">(Vitest + React Testing Library)</span></h2>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.5rem;">AuthContext.test.jsx</div>
+          <ul class="feature-list">
+            <li>Loading state on mount</li>
+            <li>Auto-refresh token (success & failure)</li>
+            <li>Login sets token + user state</li>
+            <li>Register with auto-login</li>
+            <li>Logout clears all state</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.5rem;">DueDateBadge.test.jsx</div>
+          <ul class="feature-list">
+            <li>Null date renders nothing</li>
+            <li>Red/yellow/gray badge colors</li>
+            <li>Clock icon SVG rendering</li>
+            <li>Date formatting validation</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.5rem;">CardModal.test.jsx</div>
+          <ul class="feature-list">
+            <li>Open/close modal</li>
+            <li>Edit title and description</li>
+            <li>Set due date, add labels</li>
+            <li>Create checklists</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 0.5rem;">BoardView.test.jsx & BoardCard.test.jsx</div>
+          <ul class="feature-list">
+            <li>Loading state rendering</li>
+            <li>Lists and cards display</li>
+            <li>Add list functionality</li>
+            <li>Board tile rendering & hover</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- E2E Tests Detail -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 600;">E2E Test Suites <span style="color: var(--text-muted); font-weight: 400; font-size: 0.9rem;">(Playwright — TypeScript)</span></h2>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="tag tag-indigo">auth.spec.ts</span>
+          </div>
+          <p class="card-desc">Full authentication user journeys: register, login, logout, protected route redirects, session persistence.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="tag tag-cyan">boards.spec.ts</span>
+          </div>
+          <p class="card-desc">Board management: create from dashboard, grid display, delete with confirmation dialog, navigation to detail.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="tag tag-green">lists-cards.spec.ts</span>
+          </div>
+          <p class="card-desc">List and card operations: add list, inline rename, add card, delete list with cascade. Drag-and-drop skipped (headless fragility).</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="tag tag-orange">card-detail.spec.ts</span>
+          </div>
+          <p class="card-desc">Card modal interactions: open modal, edit title, add description, set due date, manage labels, checklists, and toggle items.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Commands -->
+      <h2 style="font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;">Running Tests</h2>
+
+      <div class="code-block">
+        <span class="comment"># Server integration tests (requires .env.test with separate DB!)</span><br>
+        <span class="keyword">cd</span> server && <span class="string">npm test</span><br><br>
+        <span class="comment"># Client component tests</span><br>
+        <span class="keyword">cd</span> client && <span class="string">npm test</span><br><br>
+        <span class="comment"># E2E tests (starts both servers automatically)</span><br>
+        <span class="keyword">cd</span> e2e && <span class="string">npx playwright test</span><br><br>
+        <span class="comment"># E2E with visible browser</span><br>
+        <span class="keyword">cd</span> e2e && <span class="string">npx playwright test --headed</span><br><br>
+        <span class="comment"># View E2E HTML report</span><br>
+        <span class="keyword">cd</span> e2e && <span class="string">npx playwright show-report</span>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05);">
+        <div class="card-header">
+          <div class="card-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--accent-red);">&#9888;</div>
+          <div class="card-title" style="color: var(--accent-red);">Critical: Test Database Safety</div>
+        </div>
+        <p class="card-desc">Server and E2E tests <strong>truncate ALL tables</strong> between runs. Never run tests against the development database. Ensure <code style="color: var(--accent-cyan);">server/.env.test</code> contains a separate <code style="color: var(--accent-cyan);">DATABASE_URL</code>.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

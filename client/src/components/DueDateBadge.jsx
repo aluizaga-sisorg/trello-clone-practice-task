@@ -12,11 +12,11 @@ export default function DueDateBadge({ date }) {
   let className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ';
 
   if (diffDays < 0) {
-    className += 'bg-red-500 text-white';
+    className += 'bg-neon-red/20 text-red-400';
   } else if (diffDays === 0) {
-    className += 'bg-yellow-400 text-gray-900';
+    className += 'bg-neon-yellow/20 text-yellow-500';
   } else {
-    className += 'bg-gray-200 text-gray-700';
+    className += 'badge-future';
   }
 
   const formatted = dueDate.toLocaleDateString('en-US', {
@@ -25,7 +25,7 @@ export default function DueDateBadge({ date }) {
   });
 
   return (
-    <span className={className}>
+    <span className={className} style={diffDays > 0 ? { background: 'var(--badge-future-bg)', color: 'var(--badge-future-text)' } : undefined}>
       <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"

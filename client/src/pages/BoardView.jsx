@@ -55,9 +55,7 @@ export default function BoardView() {
   }
 
   function handleListUpdate(listId, updates) {
-    setLists((prev) =>
-      prev.map((l) => (l.id === listId ? { ...l, ...updates } : l))
-    );
+    setLists((prev) => prev.map((l) => (l.id === listId ? { ...l, ...updates } : l)));
   }
 
   function handleListDelete(listId) {
@@ -65,22 +63,13 @@ export default function BoardView() {
   }
 
   function handleCardUpdate(listId, cards) {
-    setLists((prev) =>
-      prev.map((l) => (l.id === listId ? { ...l, cards } : l))
-    );
+    setLists((prev) => prev.map((l) => (l.id === listId ? { ...l, cards } : l)));
   }
 
   function calculatePosition(items, destinationIndex) {
     if (items.length === 0) return 65536;
-
-    if (destinationIndex === 0) {
-      return (items[0].position || 65536) / 2;
-    }
-
-    if (destinationIndex >= items.length) {
-      return (items[items.length - 1].position || 65536) + 65536;
-    }
-
+    if (destinationIndex === 0) return (items[0].position || 65536) / 2;
+    if (destinationIndex >= items.length) return (items[items.length - 1].position || 65536) + 65536;
     const before = items[destinationIndex - 1].position || 0;
     const after = items[destinationIndex].position || before + 131072;
     return (before + after) / 2;
@@ -88,7 +77,6 @@ export default function BoardView() {
 
   async function handleDragEnd(result) {
     const { source, destination, type } = result;
-
     if (!destination) return;
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
 
@@ -96,13 +84,10 @@ export default function BoardView() {
       const reordered = Array.from(lists);
       const [moved] = reordered.splice(source.index, 1);
       reordered.splice(destination.index, 0, moved);
-
       const previousLists = lists;
       setLists(reordered);
-
       const itemsWithoutMoved = reordered.filter((l) => l.id !== moved.id);
       const newPosition = calculatePosition(itemsWithoutMoved, destination.index);
-
       try {
         await listsApi.moveList(id, moved.id, { position: newPosition });
       } catch {
@@ -115,33 +100,19 @@ export default function BoardView() {
     if (type === 'CARD') {
       const sourceListId = source.droppableId;
       const destListId = destination.droppableId;
-
-      const previousLists = lists.map((l) => ({
-        ...l,
-        cards: [...(l.cards || [])],
-      }));
+      const previousLists = lists.map((l) => ({ ...l, cards: [...(l.cards || [])] }));
 
       if (sourceListId === destListId) {
         const list = lists.find((l) => l.id === sourceListId);
         if (!list) return;
-
         const reorderedCards = Array.from(list.cards || []);
         const [movedCard] = reorderedCards.splice(source.index, 1);
         reorderedCards.splice(destination.index, 0, movedCard);
-
-        setLists((prev) =>
-          prev.map((l) =>
-            l.id === sourceListId ? { ...l, cards: reorderedCards } : l
-          )
-        );
-
+        setLists((prev) => prev.map((l) => l.id === sourceListId ? { ...l, cards: reorderedCards } : l));
         const cardsWithoutMoved = reorderedCards.filter((c) => c.id !== movedCard.id);
         const newPosition = calculatePosition(cardsWithoutMoved, destination.index);
-
         try {
-          await cardsApi.updateCard(sourceListId, movedCard.id, {
-            position: newPosition,
-          });
+          await cardsApi.updateCard(sourceListId, movedCard.id, { position: newPosition });
         } catch {
           toast.error('Failed to move card');
           setLists(previousLists);
@@ -150,29 +121,19 @@ export default function BoardView() {
         const sourceList = lists.find((l) => l.id === sourceListId);
         const destList = lists.find((l) => l.id === destListId);
         if (!sourceList || !destList) return;
-
         const sourceCards = Array.from(sourceList.cards || []);
         const destCards = Array.from(destList.cards || []);
-
         const [movedCard] = sourceCards.splice(source.index, 1);
         destCards.splice(destination.index, 0, movedCard);
-
-        setLists((prev) =>
-          prev.map((l) => {
-            if (l.id === sourceListId) return { ...l, cards: sourceCards };
-            if (l.id === destListId) return { ...l, cards: destCards };
-            return l;
-          })
-        );
-
+        setLists((prev) => prev.map((l) => {
+          if (l.id === sourceListId) return { ...l, cards: sourceCards };
+          if (l.id === destListId) return { ...l, cards: destCards };
+          return l;
+        }));
         const cardsWithoutMoved = destCards.filter((c) => c.id !== movedCard.id);
         const newPosition = calculatePosition(cardsWithoutMoved, destination.index);
-
         try {
-          await cardsApi.updateCard(sourceListId, movedCard.id, {
-            listId: destListId,
-            position: newPosition,
-          });
+          await cardsApi.updateCard(sourceListId, movedCard.id, { listId: destListId, position: newPosition });
         } catch {
           toast.error('Failed to move card');
           setLists(previousLists);
@@ -183,10 +144,10 @@ export default function BoardView() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen theme-bg-base">
         <Header />
         <div className="flex items-center justify-center pt-32">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white" />
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-neon-indigo" />
         </div>
       </div>
     );
@@ -194,59 +155,42 @@ export default function BoardView() {
 
   if (!board) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen theme-bg-base">
         <Header />
         <div className="flex items-center justify-center pt-32">
-          <p className="text-gray-500 text-lg">Board not found</p>
+          <p className="theme-text-muted text-lg">Board not found</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div
-      className="min-h-screen flex flex-col"
-      style={{ backgroundColor: board.color || '#0079bf' }}
-    >
+    <div className="min-h-screen flex flex-col theme-bg-base">
       <Header />
-
-      {/* Board header */}
       <div className="pt-12">
         <div className="px-4 py-3 flex items-center gap-3">
-          <h1 className="text-lg font-bold text-white drop-shadow">{board.title}</h1>
+          <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: board.color || '#0079bf' }} />
+          <h1 className="font-display text-lg font-bold theme-text">{board.title}</h1>
         </div>
       </div>
 
-      {/* Board content */}
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(provided) => (
             <div
-              ref={(el) => {
-                provided.innerRef(el);
-                scrollContainerRef.current = el;
-              }}
+              ref={(el) => { provided.innerRef(el); scrollContainerRef.current = el; }}
               {...provided.droppableProps}
               className="flex-1 flex items-start gap-3 px-4 pb-4 overflow-x-auto overflow-y-hidden"
               style={{ minHeight: 'calc(100vh - 108px)' }}
             >
               {lists.map((list, index) => (
-                <ListColumn
-                  key={list.id}
-                  list={list}
-                  index={index}
-                  boardId={id}
-                  onListUpdate={handleListUpdate}
-                  onListDelete={handleListDelete}
-                  onCardUpdate={handleCardUpdate}
-                />
+                <ListColumn key={list.id} list={list} index={index} boardId={id} onListUpdate={handleListUpdate} onListDelete={handleListDelete} onCardUpdate={handleCardUpdate} />
               ))}
               {provided.placeholder}
 
-              {/* Add list */}
               <div className="flex-shrink-0 w-72">
                 {addingList ? (
-                  <div className="bg-gray-100 rounded-xl p-3 shadow-sm">
+                  <div className="theme-bg-tertiary border-glow rounded-xl p-3">
                     <input
                       ref={addListInputRef}
                       type="text"
@@ -255,50 +199,25 @@ export default function BoardView() {
                       onChange={(e) => setNewListTitle(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleAddList();
-                        if (e.key === 'Escape') {
-                          setAddingList(false);
-                          setNewListTitle('');
-                        }
+                        if (e.key === 'Escape') { setAddingList(false); setNewListTitle(''); }
                       }}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-400 mb-2"
+                      className="w-full theme-bg-input border-glow rounded-lg px-3 py-2 text-sm theme-text placeholder-slate-500 outline-none focus:ring-2 focus:ring-neon-indigo/50 mb-2 transition-all"
                     />
                     <div className="flex gap-2">
-                      <button
-                        onClick={handleAddList}
-                        className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
-                      >
+                      <button onClick={handleAddList} className="bg-gradient-to-r from-neon-indigo to-neon-cyan text-white px-4 py-1.5 rounded-lg text-sm font-display font-semibold hover:shadow-neon-hover transition-all">
                         Add list
                       </button>
-                      <button
-                        onClick={() => {
-                          setAddingList(false);
-                          setNewListTitle('');
-                        }}
-                        className="text-gray-500 hover:text-gray-700 p-1.5"
-                      >
+                      <button onClick={() => { setAddingList(false); setNewListTitle(''); }} className="theme-text-muted hover:theme-text p-1.5 transition-colors">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M6 18L18 6M6 6l12 12"
-                          />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => setAddingList(true)}
-                    className="w-full bg-white/25 hover:bg-white/40 text-white rounded-xl px-4 py-3 text-sm font-medium text-left transition-colors flex items-center gap-1"
-                  >
+                  <button onClick={() => setAddingList(true)} className="w-full theme-bg-secondary border-glow border-glow-hover theme-text-muted rounded-xl px-4 py-3 text-sm font-medium text-left transition-all flex items-center gap-1 hover:theme-shadow-sm">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 4v16m8-8H4"
-                      />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
                     Add another list
                   </button>
